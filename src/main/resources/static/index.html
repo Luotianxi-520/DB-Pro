@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>馆藏与流通 · 图书管理系统</title>
+    <link rel="stylesheet" href="/desk.css" />
+  </head>
+  <body>
+    <div id="app" v-cloak>
+      <main class="login" v-if="!user">
+        <div class="loginbox">
+          <small>图书管理系统</small>
+          <h1>馆藏与流通</h1>
+          <p>登录后查看馆藏、借阅与结算记录。</p>
+          <form @submit.prevent="login">
+            <label
+              >登录账号<input
+                v-model.trim="username"
+                autocomplete="username"
+                required /></label
+            ><label
+              >密码<input
+                type="password"
+                v-model="password"
+                autocomplete="current-password"
+                required /></label
+            ><button :disabled="busy">登录</button>
+          </form>
+          <p role="alert">{{notice}}</p>
+        </div>
+      </main>
+      <div v-else class="layout">
+        <aside>
+          <div class="brand">馆藏与流通</div>
+          <nav>
+            <button
+              v-for="n in menus"
+              :key="n"
+              :class="{current:n===tab}"
+              @click="openTab(n)"
+            >
+              {{labels[n]}}
+            </button>
+          </nav>
+          <footer>
+            {{user.role==='ADMIN'?'管理员':'读者'}} · {{user.login}}
+            <button @click="logout">退出</button>
+          </footer>
+        </aside>
+        <main class="desk">
+          <header>
+            <small>{{user.role==='ADMIN'?'管理工作台':'读者中心'}}</small>
+            <h1>{{labels[tab]}}</h1>
+          </header>
+          <section class="stats">
+            <div v-for="k in ['outstanding','overdue','unpaid']">
+              <small>{{labels[k]}}</small
+              ><strong>{{k==='unpaid'?'¥':''}}{{stats[k]??0}}</strong>
+            </div>
+          </section>
+          <section class="panel">
+            <form class="tools" @submit.prevent="search">
+              <input
+                v-model.trim="query"
+                aria-label="关键词"
+                placeholder="输入关键词"
+              /><select v-if="states.length" v-model="state" aria-label="状态">
+                <option value="">所有状态</option>
+                <option v-for="s in states" :value="s">
+                  {{labels[s]}}
+                </option></select
+              ><input
+                v-if="tab==='books'"
+                v-model="categoryId"
+                placeholder="分类 ID"
+                aria-label="分类 ID"
+              /><template v-if="tab==='loans'"
+                ><label>申请自<input type="date" v-model="from" /></label
+                ><label>至<input type="date" v-model="to" /></label
+                ><label
+                  ><input type="checkbox" v-model="late" />仅逾期</label
+                ></template
+              ><button>查询</button
+              ><button
+                v-for="a in topActions"
+                type="button"
+                class="accent"
+                @click="edit(a,{})"
+              >
+                {{ops[a][0]}}
+              </button>
+            </form>
+            <p class="message" role="status" aria-live="polite">{{notice}}</p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th v-for="c in columns">
+                      {{c==='books'?'书目数':labels[c]||c}}
+                    </th>
+                    <th v-if="hasActions">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="r in rows" :key="r.id">
+                    <td v-for="c in columns">{{display(c,r[c])}}</td>
+                    <td v-if="hasActions">
+                      <button
+                        class="link"
+                        v-for="a in actions(r)"
+                        @click="edit(a,r)"
+                      >
+                        {{ops[a][0]}}
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p v-if="!rows.length" class="empty">没有符合条件的记录</p>
+            <div class="pager">
+              <button :disabled="page===1" @click="turn(-1)">上一页</button>第
+              {{page}} 页<button :disabled="rows.length<20" @click="turn(1)">
+                下一页
+              </button>
+            </div>
+          </section>
+        </main>
+        <div class="overlay" v-if="op">
+          <form
+            class="modal"
+            role="dialog"
+            aria-modal="true"
+            @submit.prevent="submit"
+          >
+            <h2>{{ops[op][0]}}</h2>
+            <p v-if="form.id">
+              记录
+              #{{form.id}}　{{selected.title||selected.name||selected.reader||selected.barcode}}
+            </p>
+            <p v-if="op==='return'">
+              馆藏 {{selected.barcode}}　读者 {{selected.reader}}　应还日
+              {{selected.due}}
+            </p>
+            <label v-for="f in ops[op][1]"
+              >{{labels[f]||f}}<input
+                v-model="form[f]"
+                :type="f==='password'?'password':f==='published'?'date':'text'"
+                :required="!['contact','published'].includes(f)"
+            /></label>
+            <p role="alert">{{problem}}</p>
+            <div class="buttons">
+              <button type="button" @click="op=''">取消</button
+              ><button class="accent" :disabled="busy">确认</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <script src="/vue.global.prod.js"></script>
+    <script src="/desk.js"></script>
+  </body>
+</html>

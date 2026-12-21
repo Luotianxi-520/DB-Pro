@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ClaudeCodeTabState">
+    <option name="tabSessions">
+      <map>
+        <entry key="0">
+          <value>
+            <TabSessionState>
+              <option name="projectPath" value="D:\homework\DB Pro" />
+              <option name="provider" value="codex" />
+              <option name="sessionId" value="01a29769-4f33-7501-8109-31f31b2f7fa5" />
+              <option name="cwd" value="D:\homework\DB Pro" />
+              <option name="model" value="gpt-6.3-astra" />
+              <option name="permissionMode" value="default" />
+              <option name="reasoningEffort" value="medium" />
+              <option name="claudeSupplierId" value="5abe95c4-85fe-4870-9379-67d5b8640a42" />
+              <option name="codexSupplierId" value="__codex_cli_login__" />
+              <option name="ompApprovalMode" value="" />
+              <option name="reviewTargetId" value="be481f87-27f5-41cb-9fcf-21cabce0b9c9" />
+            </TabSessionState>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

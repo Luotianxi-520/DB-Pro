@@ -1,0 +1,219 @@
+[v-cloak] {
+  display: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #193a36;
+  background: #f3f4ed;
+  font:
+    15px system-ui,
+    "Microsoft YaHei",
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #b2c3ba;
+  background: white;
+  color: #173e37;
+  border-radius: 5px;
+  padding: 0.45rem 0.8rem;
+}
+button:disabled {
+  opacity: 0.45;
+}
+input,
+select {
+  min-width: 0;
+  padding: 0.55rem;
+  border: 1px solid #afbeb5;
+  border-radius: 4px;
+  background: #fff;
+}
+label {
+  display: grid;
+  gap: 0.35rem;
+}
+small {
+  color: #537267;
+  letter-spacing: 0.09em;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  min-height: 100vh;
+}
+aside {
+  background: #173f38;
+  color: white;
+  padding: 28px 15px;
+  display: flex;
+  flex-direction: column;
+}
+.brand {
+  font:
+    600 24px Georgia,
+    serif;
+  margin: 0 8px 35px;
+}
+nav {
+  display: grid;
+  gap: 6px;
+}
+nav button,
+footer button {
+  background: transparent;
+  color: #dfede5;
+  border: 0;
+  text-align: left;
+}
+nav button.current,
+nav button:hover {
+  background: #336154;
+}
+footer {
+  margin-top: auto;
+  padding: 30px 4px 0;
+}
+.desk {
+  padding: clamp(18px, 3vw, 50px);
+}
+h1 {
+  font:
+    600 36px Georgia,
+    serif;
+  margin: 0.3em 0 0.65em;
+}
+.stats {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 1.4rem;
+}
+.stats div {
+  border-left: 3px solid #bb9f58;
+  padding-left: 12px;
+}
+.stats strong {
+  display: block;
+  font-size: 24px;
+}
+.panel,
+.loginbox,
+.modal {
+  background: white;
+  padding: 22px;
+  border: 1px solid #d2dacf;
+  border-radius: 8px;
+}
+.tools,
+.pager,
+.buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tools input {
+  max-width: 180px;
+}
+.tools label {
+  display: flex;
+  align-items: center;
+}
+.accent,
+.login button {
+  background: #245746;
+  color: white;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.92rem;
+}
+td,
+th {
+  border-bottom: 1px solid #dce2dc;
+  padding: 0.8rem 0.55rem;
+  white-space: nowrap;
+  text-align: left;
+}
+th {
+  background: #eff3ed;
+}
+.link {
+  border: 0;
+  color: #176344;
+  padding: 0.2rem 0.4rem;
+}
+.empty,
+.message {
+  color: #52685b;
+}
+.pager,
+.buttons {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+.login,
+.overlay {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+.loginbox {
+  width: min(400px, 94vw);
+  padding: 32px;
+}
+.loginbox form,
+.modal {
+  display: grid;
+  gap: 12px;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #16392e66;
+}
+.modal {
+  width: min(420px, 95vw);
+  max-height: 95vh;
+  overflow: auto;
+}
+.modal h2,
+.modal p {
+  margin: 0;
+}
+@media (max-width: 750px) {
+  .layout {
+    display: block;
+  }
+  aside {
+    padding: 12px;
+  }
+  .brand {
+    margin: 0 0 8px;
+  }
+  nav {
+    display: flex;
+    overflow: auto;
+  }
+  nav button {
+    white-space: nowrap;
+  }
+  footer {
+    padding: 4px;
+  }
+  .desk {
+    padding: 12px;
+  }
+}

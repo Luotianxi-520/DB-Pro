@@ -1,0 +1,5 @@
+﻿target/
+node_modules/
+.local/
+__pycache__/
+src/main/resources/static/vue.global.prod.js

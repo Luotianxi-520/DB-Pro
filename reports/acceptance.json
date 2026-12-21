@@ -1,0 +1,73 @@
+{
+  "time": "2026-12-21 16:02:08.835611",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "mysql": "8.0.46",
+  "results": {
+    "U01": "管理员及读者登录成功，错误凭证、匿名访问和退出后访问均返回 401；检查密码散列前缀。",
+    "U02": "重复读者号整笔回滚，联系方式更新、越权拒绝、停用及无历史删除已验证。",
+    "U03": {
+      "馆藏数": 10,
+      "报废后总册数": 9,
+      "在馆数": 9
+    },
+    "U04": "分类改名、多表查询、被引用删除拒绝、空分类删除通过。",
+    "U05": {
+      "同册并发批准结果": [
+        200,
+        409
+      ],
+      "最后额度并发批准结果": [
+        200,
+        409
+      ],
+      "最终在借数": 5
+    },
+    "U06": {
+      "逾期0/1/2天": [
+        "无罚单",
+        "0.50",
+        "1.00"
+      ],
+      "写入失败后单与册": "OUT\tOUT",
+      "重复归还": 409
+    },
+    "U07": "更正 1.00→0.50、经办人记录、缴纳、免收和终态保护通过；有历史注销保留原单。",
+    "U08": {
+      "借阅记录": "10030",
+      "统计": {
+        "outstanding": 21,
+        "overdue": 21,
+        "unpaid": 1.0
+      },
+      "毫秒": {
+        "list/books": [
+          2.55,
+          2.4,
+          2.45,
+          2.19,
+          17.29,
+          2.37,
+          12.35,
+          2.18,
+          13.44,
+          2.42
+        ],
+        "list/loans?overdue=1": [
+          3.18,
+          26.31,
+          14.86,
+          15.95,
+          18.23,
+          13.65,
+          17.22,
+          12.83,
+          15.54,
+          15.63
+        ]
+      },
+      "执行计划": "1\tPRIMARY\tb\tNULL\tindex\tNULL\tPRIMARY\t8\tNULL\t20\t100.00\tBackward index scan; Using index\n2\tDEPENDENT SUBQUERY\tx\tNULL\tref\tbook_id\tbook_id\t9\tlibrary_course.b.id,const\t30\t100.00\tUsing where; Using index\n1\tSIMPLE\tl\tNULL\tindex\tcopy_id,reader_id,state\tPRIMARY\t8\tNULL\t9552\t0.21\tUsing where; Backward index scan\n1\tSIMPLE\tr\tNULL\teq_ref\tPRIMARY\tPRIMARY\t8\tlibrary_course.l.reader_id\t1\t100.00\tUsing index\n1\tSIMPLE\tx\tNULL\teq_ref\tPRIMARY,book_id\tPRIMARY\t8\tlibrary_course.l.copy_id\t1\t100.00\tNULL\n1\tSIMPLE\tb\tNULL\teq_ref\tPRIMARY\tPRIMARY\t8\tlibrary_course.x.book_id\t1\t100.00\tUsing index"
+    },
+    "U09": "独立空库初始化后，Edge 中读者申请、管理员确认借出及归还、读者回查完成。"
+  }
+}
