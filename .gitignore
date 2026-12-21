@@ -3,3 +3,5 @@ node_modules/
 .local/
 __pycache__/
 src/main/resources/static/vue.global.prod.js
+/reports/图书管理系统课程设计报告.docx
+/数据库课程设计---任务书（参考).docx
