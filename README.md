@@ -105,7 +105,7 @@ python -B scripts/accept.py
 |入口|用途|
 |---|---|
 |POST /api/login、/api/logout，GET /api/me|JSON 登录凭证、退出和当前会话身份，服务器发放 HttpOnly、SameSite=Strict 的会话 Cookie|
-|GET /api/list/{kind}|kind 可取 readers、categories、books、copies、loans、fines、changes。通用参数 q、page；册、借阅、罚款支持 state；目录支持 categoryId；借阅支持 from、to、overdue=1|
+|GET /api/list/{kind}|kind 可取 readers、categories、books、copies、loans、fines、changes。所有列表先筛选、再按数字编号升序分页。通用参数为 q、page，状态和日期筛选沿用各模块现有接口|
 |GET /api/stats|返回当前可见范围的在借数、逾期数及未缴总金额|
 |POST /api/do/{op}|JSON 字段由静态资源 desk.js 中的 ops 表定义。新增返回业务 ID。操作包括读者、分类、书目及册维护、apply、approve、reject、return、fine-edit、fine-pay|
 |src/main/java/course/Api.java|接口、参数化 SQL、权限检查、并发与结算事务|

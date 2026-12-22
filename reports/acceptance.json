@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-22 09:53:23.573013",
+  "time": "2026-12-22 16:16:54.614912",
   "platform": "Windows-11-10.0.26300-SP0",
   "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
   "mysql": "8.0.46",
@@ -34,40 +34,40 @@
     },
     "U07": "更正 1.00→0.50、经办人记录、缴纳、免收和终态保护通过；有历史注销保留原单。",
     "U08": {
-      "借阅记录": "10030",
+      "借阅记录": "10031",
       "统计": {
-        "outstanding": 21,
-        "overdue": 21,
+        "outstanding": 22,
+        "overdue": 22,
         "unpaid": 1.0
       },
       "毫秒": {
         "list/books": [
-          6.13,
-          27.26,
-          6.31,
-          5.38,
-          20.15,
-          6.22,
-          5.59,
-          17.7,
-          31.06,
-          67.49
+          25.94,
+          16.92,
+          5.73,
+          24.07,
+          13.69,
+          16.45,
+          14.17,
+          15.69,
+          14.79,
+          15.09
         ],
         "list/loans?overdue=1": [
-          51.78,
-          24.76,
-          24.44,
-          15.71,
-          4.56,
-          29.53,
-          5.84,
-          11.61,
-          29.77,
-          9.33
+          19.52,
+          17.08,
+          6.7,
+          5.99,
+          5.78,
+          6.03,
+          22.44,
+          30.91,
+          31.49,
+          30.84
         ]
       },
-      "执行计划": "1\tPRIMARY\tb\tNULL\tindex\tNULL\tPRIMARY\t8\tNULL\t20\t100.00\tBackward index scan; Using index\n2\tDEPENDENT SUBQUERY\tx\tNULL\tref\tbook_id\tbook_id\t9\tlibrary_course.b.id,const\t30\t100.00\tUsing where; Using index\n1\tSIMPLE\tl\tNULL\tindex\tcopy_id,reader_id,state\tPRIMARY\t8\tNULL\t9552\t0.21\tUsing where; Backward index scan\n1\tSIMPLE\tr\tNULL\teq_ref\tPRIMARY\tPRIMARY\t8\tlibrary_course.l.reader_id\t1\t100.00\tUsing index\n1\tSIMPLE\tx\tNULL\teq_ref\tPRIMARY,book_id\tPRIMARY\t8\tlibrary_course.l.copy_id\t1\t100.00\tNULL\n1\tSIMPLE\tb\tNULL\teq_ref\tPRIMARY\tPRIMARY\t8\tlibrary_course.x.book_id\t1\t100.00\tUsing index"
+      "执行计划": "1\tPRIMARY\tb\tNULL\tindex\tNULL\tPRIMARY\t8\tNULL\t20\t100.00\tUsing index\n2\tDEPENDENT SUBQUERY\tx\tNULL\tref\tbook_id\tbook_id\t9\tlibrary_course.b.id,const\t31\t100.00\tUsing where; Using index\n1\tSIMPLE\tl\tNULL\tindex\tcopy_id,reader_id,state\tPRIMARY\t8\tNULL\t9119\t0.22\tUsing where\n1\tSIMPLE\tr\tNULL\teq_ref\tPRIMARY\tPRIMARY\t8\tlibrary_course.l.reader_id\t1\t100.00\tUsing index\n1\tSIMPLE\tx\tNULL\teq_ref\tPRIMARY,book_id\tPRIMARY\t8\tlibrary_course.l.copy_id\t1\t100.00\tNULL\n1\tSIMPLE\tb\tNULL\teq_ref\tPRIMARY\tPRIMARY\t8\tlibrary_course.x.book_id\t1\t100.00\tUsing index"
     },
-    "U09": "独立空库初始化后，Edge 中读者申请、管理员确认借出及归还、读者回查完成。"
+    "U09": "Edge 验证管理员与读者的全部列表顺序，以及筛选后翻页、借出、归还和读者回查。"
   }
 }

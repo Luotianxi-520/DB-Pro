@@ -113,7 +113,6 @@ public class Api {
     var args = new ArrayList<Object>();
     String q;
     String filter;
-    String sort = "id desc";
     String extra = "";
     switch (kind) {
       case "readers" -> {
@@ -216,7 +215,7 @@ public class Api {
     if (page > 1000000) throw error(400, "页码过大");
     args.add((page - 1) * 20);
     return db.queryForList(
-        q + " where 1=1" + extra + " order by " + sort + " limit 20 offset ?", args.toArray());
+        q + " where 1=1" + extra + " order by id asc limit 20 offset ?", args.toArray());
   }
 
   static LocalDate date(String s) {

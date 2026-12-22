@@ -59,7 +59,8 @@ para('环境为 '+data['platform']+'，CPU 为 '+data['cpu']+'。MySQL '+data['m
 for key,val in results.items():
     doc.add_heading(key,2)
     if key=='U08':
-        para('最终借阅记录 '+perf['借阅记录']+' 条，统计结果为在借 21、逾期 21、未缴 1.00 元。目录和逾期列表均返回 20 条。')
+        stats=perf['统计']
+        para(f"最终借阅记录 {perf['借阅记录']} 条，统计结果为在借 {stats['outstanding']}、逾期 {stats['overdue']}、未缴 {stats['unpaid']:.2f} 元。目录和逾期列表均返回 20 条。")
         table(['HTTP 查询','次数','平均毫秒','最大毫秒','目标'],[(k,len(v),round(statistics.mean(v),2),max(v),'≤2000 毫秒') for k,v in perf['毫秒'].items()])
     else:para(val if isinstance(val,str) else '　'.join(k+'：'+str(v) for k,v in val.items()))
 para('U06 通过仅在测试库生效的 CHECK 拒绝指定罚单写入，断言单与册均保持 OUT；移除测试约束后重试归还成功。U05 通过两个独立管理员会话及同步屏障同时批准，既检查 HTTP 状态码，也检查借出册数。')

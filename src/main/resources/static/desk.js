@@ -112,6 +112,8 @@ const app = Vue.createApp({
     rows: [],
     stats: {},
     page: 1,
+    appliedFilters: {},
+    loadingList: false,
     query: "",
     categoryId: "",
     state: "",
@@ -220,10 +222,13 @@ const app = Vue.createApp({
       this.page = 1;
       this.query = this.categoryId = this.state = this.from = this.to = "";
       this.late = false;
+      this.appliedFilters = {};
+      this.rows = [];
       await this.load();
     },
     async load() {
       const seq = ++this.request;
+      this.loadingList = true;
       this.notice = "";
       try {
         const [rows, stats] = await Promise.all([
@@ -232,13 +237,8 @@ const app = Vue.createApp({
               this.tab +
               "?" +
               new URLSearchParams({
-                q: this.query,
-                state: this.state,
-                categoryId: this.categoryId,
+                ...this.appliedFilters,
                 page: this.page,
-                from: this.from,
-                to: this.to,
-                overdue: this.late ? "1" : "0",
               }),
           ),
           this.api("stats"),
@@ -252,13 +252,24 @@ const app = Vue.createApp({
           this.rows = [];
           this.notice = e.message;
         }
+      } finally {
+        if (seq === this.request) this.loadingList = false;
       }
     },
     search() {
+      this.appliedFilters = {
+        q: this.query,
+        state: this.state,
+        categoryId: this.categoryId,
+        from: this.from,
+        to: this.to,
+        overdue: this.late ? "1" : "0",
+      };
       this.page = 1;
       return this.load();
     },
     turn(n) {
+      if (this.loadingList) return;
       this.page += n;
       return this.load();
     },

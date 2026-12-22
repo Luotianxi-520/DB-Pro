@@ -104,7 +104,7 @@ def run():
     sql(f"insert into loan(reader_id,copy_id,state,applied,borrowed,due,returned) with recursive n(i) as (select 1 union all select i+1 from n where i<100) select {r2},{c[0]},'RETURNED',curdate()-interval 80 day,curdate()-interval 80 day,curdate()-interval 50 day,curdate()-interval 51 day from n a cross join n b")
     assert len(a.call('list/loans?page=2'))==20
     # Include enough live overdue rows and catalogue titles to measure full result pages.
-    for i in range(20):
+    for i in range(21):
         sql(f"""insert into account(login,hash,role) select 'perf-{i}',hash,'READER' from account where id={r2};
         set @uid=last_insert_id();
         insert into reader(id,code,name) values(@uid,'PERF-{i}','Sample');
@@ -112,7 +112,38 @@ def run():
         insert into copy(barcode,book_id,state) values('PERF-{i}',last_insert_id(),'OUT');
         insert into loan(reader_id,copy_id,state,applied,approved_by,decided,borrowed,due)
         values(@uid,last_insert_id(),'OUT',curdate()-interval 40 day,1,curdate()-interval 40 day,curdate()-interval 40 day,curdate()-interval 10 day)""")
-    assert a.call('stats')=={'outstanding':21,'overdue':21,'unpaid':1}
+    assert a.call('stats')=={'outstanding':22,'overdue':22,'unpaid':1}
+    for i in range(21):
+        a.act('category-add',code=f'ORDER-{i:02}',name=f'Ordering {i:02}')
+    sql(f"""insert into fine(loan_id,days_late,rate,original,amount,state,created,settled,settled_by)
+        select id,1,0.50,0.50,0.50,'PAID',curdate(),curdate(),1 from loan
+        where reader_id={r2} and state='RETURNED' and approved_by is null order by id limit 21;
+        insert into fine_change(fine_id,before_amount,after_amount,reason,actor,changed)
+        select f.id,1.00,0.50,'Ordering fixture',1,curdate() from fine f join loan l on l.id=f.loan_id
+        where l.reader_id={r2} and l.approved_by is null and f.state='PAID'""")
+    for path, expected in (
+        ('list/readers', sql('select id from reader order by id')),
+        ('list/readers?q=PERF', sql("select id from reader where code like 'PERF-%' order by id")),
+        ('list/categories', sql('select id from category order by id')),
+        ('list/categories?q=Ordering', sql("select id from category where code like 'ORDER-%' order by id")),
+        ('list/loans', sql('select id from loan order by id')),
+        ('list/loans?q=PERF&state=OUT&overdue=1&from=2000-01-01&to=2099-12-31',
+         sql("select l.id from loan l join copy x on x.id=l.copy_id where x.barcode like 'PERF-%' and l.state='OUT' and l.due<curdate() order by l.id")),
+        ('list/fines', sql('select id from fine order by id')),
+        ('list/fines?q=R002&state=PAID', sql(f"select f.id from fine f join loan l on l.id=f.loan_id where l.reader_id={r2} and f.state='PAID' order by f.id")),
+        ('list/changes', sql('select id from fine_change order by id')),
+        ('list/changes?q=R002', sql(f'select h.id from fine_change h join fine f on f.id=h.fine_id join loan l on l.id=f.loan_id where l.reader_id={r2} order by h.id')),
+        ('list/books', sql('select id from book order by id')),
+        (f'list/books?q=Sample&categoryId={cat}', sql("select id from book where title like 'Sample %' order by id")),
+        ('list/copies', sql('select id from copy order by id')),
+        ('list/copies?q=PERF&state=OUT', sql("select id from copy where barcode like 'PERF-%' and state='OUT' order by id")),
+    ):
+        ids=[int(i) for i in expected.splitlines()]
+        assert len(ids)>20
+        joiner='&' if '?' in path else '?'
+        for page in (1,2):
+            rows=a.call(f'{path}{joiner}page={page}')
+            assert [row['id'] for row in rows]==ids[(page-1)*20:page*20], (path,page)
     perf={}
     for path in ('list/books','list/loans?overdue=1'):
         timings=[]
@@ -120,9 +151,9 @@ def run():
             t=time.perf_counter();assert len(a.call(path))==20;timings.append(round((time.perf_counter()-t)*1000,2))
         assert max(timings)<2000
         perf[path]=timings
-    record('U08',{'借阅记录':sql('select count(*) from loan'),'统计':a.call('stats'),'毫秒':perf,'执行计划':sql("explain select b.id,(select count(*) from copy x where x.book_id=b.id and state='AVAILABLE') from book b order by b.id desc limit 20; explain select l.id from loan l join reader r on r.id=l.reader_id join copy x on x.id=l.copy_id join book b on b.id=x.book_id where l.state='OUT' and l.due<curdate() order by l.id desc limit 20")})
+    record('U08',{'借阅记录':sql('select count(*) from loan'),'统计':a.call('stats'),'毫秒':perf,'执行计划':sql("explain select b.id,(select count(*) from copy x where x.book_id=b.id and state='AVAILABLE') from book b order by b.id asc limit 20; explain select l.id from loan l join reader r on r.id=l.reader_id join copy x on x.id=l.copy_id join book b on b.id=x.book_id where l.state='OUT' and l.due<curdate() order by l.id asc limit 20")})
     subprocess.run(['node','scripts/browser.cjs'],check=True,env={**os.environ,'TEST_READER':secret['demo']})
-    record('U09','独立空库初始化后，Edge 中读者申请、管理员确认借出及归还、读者回查完成。')
+    record('U09','Edge 验证管理员与读者的全部列表顺序，以及筛选后翻页、借出、归还和读者回查。')
 if __name__=='__main__':
     try:run()
     finally:
