@@ -153,7 +153,7 @@ def run():
         perf[path]=timings
     record('U08',{'借阅记录':sql('select count(*) from loan'),'统计':a.call('stats'),'毫秒':perf,'执行计划':sql("explain select b.id,(select count(*) from copy x where x.book_id=b.id and state='AVAILABLE') from book b order by b.id asc limit 20; explain select l.id from loan l join reader r on r.id=l.reader_id join copy x on x.id=l.copy_id join book b on b.id=x.book_id where l.state='OUT' and l.due<curdate() order by l.id asc limit 20")})
     subprocess.run(['node','scripts/browser.cjs'],check=True,env={**os.environ,'TEST_READER':secret['demo']})
-    record('U09','Edge 验证管理员与读者的全部列表顺序，以及筛选后翻页、借出、归还和读者回查。')
+    record('U09','Edge 验证主题、模块切换过渡与减少动态效果，以及双角色列表顺序、筛选后翻页、借出、归还和读者回查。')
 if __name__=='__main__':
     try:run()
     finally:

@@ -102,6 +102,8 @@ const app = Vue.createApp({
   data: () => ({
     labels,
     ops,
+    themePreference: window.libraryTheme.preference,
+    themeLabels: { auto: "跟随系统", light: "浅色", dark: "深色" },
     user: null,
     username: "",
     password: "",
@@ -217,6 +219,20 @@ const app = Vue.createApp({
         this.notice = e.message;
       }
     },
+    chooseTheme(mode) {
+      window.libraryTheme.setPreference(mode);
+      this.closeThemePicker();
+    },
+    closeThemePicker() {
+      const picker = this.$refs.themePicker;
+      if (picker.open) {
+        picker.open = false;
+        picker.querySelector("summary").focus();
+      }
+    },
+    syncThemePreference() {
+      this.themePreference = window.libraryTheme.preference;
+    },
     async openTab(n) {
       this.tab = n;
       this.page = 1;
@@ -325,7 +341,11 @@ const app = Vue.createApp({
       }
     },
   },
+  beforeUnmount() {
+    window.removeEventListener("library-theme-change", this.syncThemePreference);
+  },
   async mounted() {
+    window.addEventListener("library-theme-change", this.syncThemePreference);
     try {
       this.user = await this.api("me");
       await this.load();

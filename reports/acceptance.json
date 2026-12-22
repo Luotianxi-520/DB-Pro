@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-22 16:16:54.614912",
+  "time": "2026-12-22 16:47:23.497342",
   "platform": "Windows-11-10.0.26300-SP0",
   "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
   "mysql": "8.0.46",
@@ -42,32 +42,32 @@
       },
       "毫秒": {
         "list/books": [
-          25.94,
-          16.92,
-          5.73,
-          24.07,
-          13.69,
-          16.45,
-          14.17,
-          15.69,
-          14.79,
-          15.09
+          16.13,
+          15.47,
+          15.6,
+          15.34,
+          15.06,
+          2.79,
+          12.27,
+          3.15,
+          27.96,
+          15.38
         ],
         "list/loans?overdue=1": [
-          19.52,
-          17.08,
-          6.7,
-          5.99,
-          5.78,
-          6.03,
-          22.44,
-          30.91,
-          31.49,
-          30.84
+          19.71,
+          6.64,
+          25.96,
+          7.3,
+          21.47,
+          32.38,
+          31.3,
+          30.24,
+          31.44,
+          31.02
         ]
       },
       "执行计划": "1\tPRIMARY\tb\tNULL\tindex\tNULL\tPRIMARY\t8\tNULL\t20\t100.00\tUsing index\n2\tDEPENDENT SUBQUERY\tx\tNULL\tref\tbook_id\tbook_id\t9\tlibrary_course.b.id,const\t31\t100.00\tUsing where; Using index\n1\tSIMPLE\tl\tNULL\tindex\tcopy_id,reader_id,state\tPRIMARY\t8\tNULL\t9119\t0.22\tUsing where\n1\tSIMPLE\tr\tNULL\teq_ref\tPRIMARY\tPRIMARY\t8\tlibrary_course.l.reader_id\t1\t100.00\tUsing index\n1\tSIMPLE\tx\tNULL\teq_ref\tPRIMARY,book_id\tPRIMARY\t8\tlibrary_course.l.copy_id\t1\t100.00\tNULL\n1\tSIMPLE\tb\tNULL\teq_ref\tPRIMARY\tPRIMARY\t8\tlibrary_course.x.book_id\t1\t100.00\tUsing index"
     },
-    "U09": "Edge 验证管理员与读者的全部列表顺序，以及筛选后翻页、借出、归还和读者回查。"
+    "U09": "Edge 验证主题、模块切换过渡与减少动态效果，以及双角色列表顺序、筛选后翻页、借出、归还和读者回查。"
   }
 }

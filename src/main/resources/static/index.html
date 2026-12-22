@@ -4,10 +4,27 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>馆藏与流通 · 图书管理系统</title>
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/desk.css" />
   </head>
   <body>
     <div id="app" v-cloak>
+      <div class="theme-bar">
+        <details ref="themePicker" class="theme-picker" @keydown.esc="closeThemePicker">
+          <summary>主题 · {{themeLabels[themePreference]}}</summary>
+          <div class="theme-options" role="group" aria-label="显示主题">
+            <button
+              v-for="(label, mode) in themeLabels"
+              :key="mode"
+              type="button"
+              :aria-pressed="themePreference === mode"
+              @click="chooseTheme(mode)"
+            >
+              {{label}}
+            </button>
+          </div>
+        </details>
+      </div>
       <main class="login" v-if="!user">
         <div class="loginbox">
           <small>图书管理系统</small>
@@ -48,7 +65,8 @@
             <button @click="logout">退出</button>
           </footer>
         </aside>
-        <main class="desk">
+        <transition name="workspace-page" mode="out-in" @before-leave="$event.inert = true">
+          <main :key="tab" :data-page="tab" class="desk">
           <header>
             <small>{{user.role==='ADMIN'?'管理工作台':'读者中心'}}</small>
             <h1>{{labels[tab]}}</h1>
@@ -126,7 +144,8 @@
               </button>
             </div>
           </section>
-        </main>
+          </main>
+        </transition>
         <div class="overlay" v-if="op">
           <form
             class="modal"
