@@ -5,8 +5,11 @@ os.chdir(root)
 local=root/'.local'
 local.mkdir(exist_ok=True)
 config=local/'credentials.json'
+DEMO_ADMIN = '123456'
+def demo_credentials():
+    return {'admin': DEMO_ADMIN, **{k:secrets.token_urlsafe(24) for k in ('db','demo','root')}}
 if not config.exists():
-    config.write_text(json.dumps({k:secrets.token_urlsafe(24) for k in ['db','admin','demo','root']}))
+    config.write_text(json.dumps(demo_credentials()))
 secret=json.loads(config.read_text())
 port=int(os.environ.get('DB_PORT',13316))
 web=int(os.environ.get('PORT',18080))
@@ -44,7 +47,10 @@ def build():
     sp.run([maven,'-s','scripts/maven-settings.xml','-Dmaven.repo.local='+str(local/'repository'),'-B','-ntp','clean','package'],check=True)
 def start():
     database()
-    env={**os.environ,'DB_PASSWORD':secret['db'],'ADMIN_PASSWORD':secret['admin']}
+    env={**os.environ,'DB_PASSWORD':secret['db'],'SPRING_PROFILES_ACTIVE':'demo'}
+    env.pop('LIBRARY_LEGACY_ADMIN', None)
+    if secret.get('admin') and secret['admin'] != DEMO_ADMIN:
+        env['LIBRARY_LEGACY_ADMIN'] = secret['admin']
     with socket.socket() as probe:probe.bind(('127.0.0.1',web))
     settings=sp.run(['java','-XshowSettings:properties','-version'],capture_output=True,text=True,check=True).stderr
     java_home=next(line.split('=',1)[1].strip() for line in settings.splitlines() if line.strip().startswith('java.home ='))
@@ -52,10 +58,27 @@ def start():
     (local/'app.pid').write_text(str(proc.pid))
     for _ in range(100):
         try:
-            if urllib.request.urlopen('http://127.0.0.1:'+str(web)+'/').status==200:return
+            with urllib.request.urlopen(f'http://127.0.0.1:{web}/',timeout=3) as response:
+                if response.status==200:
+                    break
         except OSError:pass
-        if proc.poll() is not None:break
+        if proc.poll() is not None:
+            raise RuntimeError('Check .local/app.log')
         time.sleep(.5)
-    raise RuntimeError('Check .local/app.log')
+    else:
+        raise RuntimeError('Check .local/app.log')
+    if secret.get('admin') != DEMO_ADMIN:
+        # Keep the old credential file intact until the migrated login succeeds.
+        payload=json.dumps({'login':'admin','password':DEMO_ADMIN}).encode()
+        request=urllib.request.Request(f'http://127.0.0.1:{web}/api/login',payload,
+                                       {'Content-Type':'application/json'})
+        with urllib.request.urlopen(request,timeout=5) as response:
+            if json.load(response)['role'] != 'ADMIN':
+                raise RuntimeError('Administrator migration failed')
+        secret['admin']=DEMO_ADMIN
+        temp=config.with_suffix('.tmp')
+        temp.write_text(json.dumps(secret))
+        temp.replace(config)
+    return proc
 if __name__=='__main__':
     {'db':database,'build':build,'start':start}[sys.argv[1]]()

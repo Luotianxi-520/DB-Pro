@@ -26,15 +26,15 @@ Spring Boot 3.5.7、Vue 3.5.13 和 MySQL 8。前端随 JAR 提供，浏览器与
    python -B scripts/client.py
    ~~~
 
-3. **登录并确认打开成功。** 在项目目录的 PowerShell 中运行以下命令，查看本机生成的登录密码。如果尚未打开命令窗口，按第 1 步打开。
+3. **登录并确认打开成功。** 演示环境直接输入账号 `admin` 和密码 `123456`。读者密码可在项目目录的 PowerShell 中查看。
 
    ~~~powershell
-   Get-Content -LiteralPath '.local/credentials.json' | ConvertFrom-Json | Select-Object admin,demo
+   Get-Content -LiteralPath '.local/credentials.json' | ConvertFrom-Json | Select-Object demo
    ~~~
 
-   |想做什么|登录账号|使用哪一列密码|登录后可查看|
+   |想做什么|登录账号|登录密码|登录后可查看|
    |---|---|---|---|
-   |管理图书、审批借阅、办理归还| `admin` | `admin` |管理工作台、读者档案、借阅与归还|
+   |管理图书、审批借阅、办理归还| `admin` | `123456` |管理工作台、读者档案、借阅与归还|
    |体验读者借书| `reader1` 或 `reader2` | `demo` |读者中心、馆藏册、本人借阅记录|
 
 ### 用 IntelliJ IDEA 打开源码
@@ -55,15 +55,17 @@ Spring Boot 3.5.7、Vue 3.5.13 和 MySQL 8。前端随 JAR 提供，浏览器与
 
 ## 本机登录与演示
 
+`python -B scripts/local.py start` 显式启用 `demo` 配置。旧版本升级时先停止服务并使用新版 JAR，保留原 `.local` 目录。脚本仅在原凭证与管理员散列匹配时迁移旧密码，成功后更新本地凭证文件。读者及数据库密码独立随机生成。非演示环境使用独立数据库和至少 10 位的 `ADMIN_PASSWORD`，禁止复用固定密码演示库。详见[演示环境测试用例](reports/演示环境测试用例.md)。
+
 |角色|账号|本机密码位置|
 |---|---|---|
-|管理员|admin|.local/credentials.json 的 admin 字段|
-|读者|reader1、reader2|同文件的 demo 字段|
+|管理员|admin|固定为 `123456`，仅限演示|
+|读者|reader1、reader2|`.local/credentials.json` 的 demo 字段|
 
 在 PowerShell 中用以下命令仅查看演示登录信息。数据库凭证保存在同一私有目录，提交课程作业时选择源码、报告和测试证据。
 
 ~~~powershell
-Get-Content .local/credentials.json | ConvertFrom-Json | Select-Object admin,demo
+Get-Content .local/credentials.json | ConvertFrom-Json | Select-Object demo
 ~~~
 
 reader1 的初始数据包含待审单、在借单和逾期两天产生的 1.00 元未缴款。可先打开“罚款管理”，查看单号、天数及原金额。用管理员身份更正金额并登记缴纳，再切回读者账号查结果。在“馆藏册”选择在馆册可发起新的申请。管理员在“借阅与归还”页审批、驳回、按单或扫描条码归还。
@@ -78,7 +80,7 @@ python -B scripts/local.py start
 python -B scripts/client.py
 ~~~
 
-build 安装锁定的 npm 依赖，将 Vue 浏览器包复制到静态资源目录，再生成 target/library-1.0.jar。start 在 .local/mysql-data 初始化独立 InnoDB 实例，绑定 127.0.0.1:13316，创建 library_course、应用账号和随机凭证；随后启动 JAR，执行 schema.sql 并建立首个管理员。client.py 在演示分类表为空时录入虚构业务数据。数据库和账号跨重启保留。浏览器访问首页即可，无需单独运行 Node 开发服务器。运行日志在 .local/app.log 与 .local/mysql.log。
+build 安装锁定的 npm 依赖，将 Vue 浏览器包复制到静态资源目录，再生成 target/library-1.0.jar。start 在 .local/mysql-data 初始化独立 InnoDB 实例，绑定 127.0.0.1:13316，创建 library_course、数据库应用账号和随机数据库凭证；随后启动 JAR，执行 schema.sql 并建立首个管理员。client.py 在演示分类表为空时录入虚构业务数据。数据库和账号跨重启保留。浏览器访问首页即可，无需单独运行 Node 开发服务器。运行日志在 .local/app.log 与 .local/mysql.log。
 
 **停止或重启。** 执行以下命令停止本项目应用和独立 MySQL，再用 start 启动。改动 Java、Vue 或 SQL 后，先停止应用，再运行 build 和 start。
 

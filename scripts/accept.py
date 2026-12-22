@@ -4,7 +4,7 @@ os.environ.update(DB_PORT='13317',PORT='18081')
 import local
 local.local=pathlib.Path(tempfile.mkdtemp(prefix='verification-',dir=local.local))
 local.config=local.local/'credentials.json'
-local.secret={k:local.secrets.token_urlsafe(24) for k in ['db','admin','demo','root']}
+local.secret=local.demo_credentials()
 local.config.write_text(json.dumps(local.secret))
 from client import Client,admin,seed,backdate
 from local import sql,secret
@@ -12,15 +12,27 @@ out=pathlib.Path('reports');out.mkdir(exist_ok=True)
 evidence={}
 def record(k,v):evidence[k]=v;print(k,flush=True)
 def run():
-    local.start()
-    a=admin();anon=Client()
+    proc=local.start()
+    assert secret['admin']=='123456'
+    a=Client().login('admin','123456')
+    assert a.call('me')['role']=='ADMIN'
+    initial=sql("select hash from account where login='admin'")
+    assert initial.startswith('$2')
+    anon=Client()
     anon.call('stats',status=401);anon.call('login',{'login':'admin','password':'wrong'},401)
     cat,book,c,(r1,r2)=seed(a)
+    proc.terminate()
+    proc.wait(timeout=15)
+    local.start()
+    a=admin()
+    assert sql("select hash from account where login='admin'")==initial
+    assert len(a.call('list/copies'))==10
+    a.act('reader-add',400,login='shortpw',password='123456',name='测试',code='SHORT')
     def reader(i):return Client().login('reader'+str(i),secret['demo'])
     u,v=reader(1),reader(2)
     u.call('logout',{});u.call('me',status=401);u=reader(1)
     assert sql("select left(hash,4) from account where login='reader1'").startswith('$2')
-    record('U01','管理员及读者登录成功，错误凭证、匿名访问和退出后访问均返回 401；检查密码散列前缀。')
+    record('U01','演示管理员固定密码登录及重启后散列、馆藏验证通过，读者短密码被拒绝，错误凭证、匿名访问和退出后访问均返回 401；检查密码散列前缀。')
     temp=a.act('reader-add',login='delete-me',code='TMP',name='测试',password=secret['demo'])
     a.act('reader-add',409,login='duplicate',code='TMP',name='测试',password=secret['demo']);assert sql("select count(*) from account where login='duplicate'")=='0'
     a.act('reader-edit',id=r1,name='读者甲',contact='test')
@@ -109,7 +121,7 @@ def run():
         assert max(timings)<2000
         perf[path]=timings
     record('U08',{'借阅记录':sql('select count(*) from loan'),'统计':a.call('stats'),'毫秒':perf,'执行计划':sql("explain select b.id,(select count(*) from copy x where x.book_id=b.id and state='AVAILABLE') from book b order by b.id desc limit 20; explain select l.id from loan l join reader r on r.id=l.reader_id join copy x on x.id=l.copy_id join book b on b.id=x.book_id where l.state='OUT' and l.due<curdate() order by l.id desc limit 20")})
-    subprocess.run(['node','scripts/browser.cjs'],check=True,env={**os.environ,'TEST_ADMIN':secret['admin'],'TEST_READER':secret['demo']})
+    subprocess.run(['node','scripts/browser.cjs'],check=True,env={**os.environ,'TEST_READER':secret['demo']})
     record('U09','独立空库初始化后，Edge 中读者申请、管理员确认借出及归还、读者回查完成。')
 if __name__=='__main__':
     try:run()
